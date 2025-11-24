@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رحلة الـ 100 في الوزاري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Animations & Basics --- */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes questionFallIn {
+            0% { transform: translate(-50%, -150%); opacity: 0; }
+            25% { transform: translate(-50%, 10%); opacity: 1; }
+            100% { transform: translate(-50%, var(--falling-position)); opacity: 1; }
+        }
+        @keyframes star-shine {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        @keyframes feedbackPop {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+            20% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+            80% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+        }
+        @keyframes particleFadeOut {
+            0% { transform: translate(var(--initial-x), var(--initial-y)) scale(1); opacity: 0.8; }
+            100% { transform: translate(calc(var(--initial-x) + var(--spread-x)), calc(var(--initial-y) + var(--spread-y))) scale(0.5); opacity: 0; }
+        }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+        @keyframes glowGold {
+            0% { box-shadow: 0 0 5px #fbbf24, 0 0 10px #fbbf24; border-color: #f59e0b; }
+            50% { box-shadow: 0 0 20px #fbbf24, 0 0 30px #fbbf24; border-color: #fbbf24; }
+            100% { box-shadow: 0 0 5px #fbbf24, 0 0 10px #fbbf24; border-color: #f59e0b; }
+        }
+        @keyframes boxBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        /* Fire Animation for Combo */
+        @keyframes fireBurn {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+        @keyframes comboPop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.5); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        .shake-element { animation: shake 0.5s; animation-iteration-count: 1; }
+        .bounce-element { animation: boxBounce 2s infinite; }
+
+        body {
+            font-family: 'Cairo', 'Poppins', sans-serif;
+            margin: 0; padding: 0; overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+            user-select: none; -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        .gradient-light { background-image: linear-gradient(120deg, #e0f2fe, #f0f9ff, #fef3c7); }
+        .gradient-dark { background-image: linear-gradient(120deg, #111827, #1f2937, #374151); }
+
+        .container {
+            max-width: 100%; width: 100%; height: 100vh; max-height: 100vh;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 1rem; box-sizing: border-box; position: relative;
+        }
+        @media (min-width: 768px) {
+            .container {
+                max-width: 412px;
+                border-left: 1px solid rgba(0,0,0,0.1);
+                border-right: 1px solid rgba(0,0,0,0.1);
+                margin-left: auto; margin-right: auto;
+            }
+        }
+
+        .english-text { font-family: 'Poppins', sans-serif; letter-spacing: 1px; direction: ltr; display: inline-block;}
+        .block-text { line-height: 1.2; }
+        .font-bold { font-weight: 700; }
+
+        /* Golden Question Styling */
+        .golden-question {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+            border: 2px solid #f59e0b !important;
+            color: #92400e !important;
+            animation: glowGold 2s infinite;
+        }
+        .dark .golden-question {
+            background: linear-gradient(135deg, #78350f 0%, #92400e 100%) !important;
+            color: #fffbeb !important;
+        }
+
+        /* Combo Fire Styling */
+        #combo-container {
+            position: absolute;
+            bottom: 120px; /* Adjust position */
+            left: 20px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            opacity: 0;
+        }
+        .fire-icon {
+            font-size: 3rem;
+            animation: fireBurn 0.5s infinite alternate;
+            filter: drop-shadow(0 0 10px orange);
+        }
+        .combo-count {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #f97316;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+            font-family: 'Poppins', sans-serif;
+        }
+        .combo-pop-text {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            font-weight: 900;
+            color: #ef4444; /* Red for excitement */
+            z-index: 60;
+            pointer-events: none;
+            text-shadow: 3px 3px 0 #fff, 0 0 20px rgba(255, 165, 0, 0.8);
+            display: none;
+        }
+
+        /* Mystery Box Styling */
+        .mystery-box {
+            width: 100px; height: 100px;
+            background: linear-gradient(to bottom right, #60a5fa, #2563eb);
+            border-radius: 12px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+            font-size: 40px;
+        }
+        .mystery-box:active { transform: scale(0.95); }
+        .mystery-box.opened { background: #10b981; cursor: default; animation: none; }
+
+        /* Powerups Bar */
+        #powerups-bar {
+            display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; z-index: 40;
+        }
+        .powerup-btn {
+            background: white; border-radius: 50%; width: 50px; height: 50px;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 2px solid #e5e7eb;
+            position: relative; transition: all 0.2s;
+        }
+        .powerup-btn:active:not(:disabled) { transform: scale(0.9); }
+        .powerup-btn:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+        .powerup-badge {
+            position: absolute; top: -5px; right: -5px;
+            background: #ef4444; color: white;
+            font-size: 10px; font-weight: bold;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Common Overlay & UI */
+        .overlay-common {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 100;
+        }
+        .overlay-content-common {
+            padding: 20px; border-radius: 16px; text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            background: white; width: 90%; max-width: 380px;
+        }
+        .dark-mode .overlay-content-common { background: #1f2937; color: white; }
+
+        #falling-question {
+            z-index: 10; transition: top 0.05s linear; /* Smooth fall */
+        }
+        .option-button {
+            user-select: none; position: relative; overflow: hidden;
+        }
+        .option-button.disabled {
+            opacity: 0.3; pointer-events: none;
+        }
+
+        .key-hint {
+            position: absolute; top: 4px; left: 8px; font-size: 0.75rem; opacity: 0.5; font-weight: bold;
+        }
+
+        #feedback-message {
+            font-size: clamp(1.5rem, 5vw, 2.5rem) !important; padding: 15px !important;
+            z-index: 100 !important; text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="gradient-light transition-colors duration-300">
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="overlay-common" style="background: white; z-index: 200;">
+        <div class="flex flex-col items-center">
+            <div style="width: 50px; height: 50px; border: 5px solid #e5e7eb; border-top: 5px solid #3b82f6; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+            <div id="loading-text" class="mt-4 text-xl font-bold text-gray-700">جاري تحميل "كنز الوزاري"...</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Combo Pop Text -->
+        <div id="combo-pop" class="combo-pop-text">COMBO!</div>
+
+        <!-- Fullscreen Prompt -->
+        <div id="initial-fullscreen-prompt-overlay" class="overlay-common" style="display: none;">
+            <div class="overlay-content-common">
+                <h2 class="text-2xl font-bold mb-4">معركة المستقبل</h2>
+                <p class="mb-5">لأفضل تركيز، ننصح باللعب بملء الشاشة.</p>
+                <div class="flex flex-col gap-3">
+                    <button id="enter-fullscreen-prompt-btn" class="bg-blue-500 text-white px-5 py-3 rounded-xl font-bold hover:bg-blue-600 transition">الدخول في وضع ملء الشاشة</button>
+                    <button id="skip-fullscreen-prompt-btn" class="bg-gray-200 text-gray-700 px-5 py-2 rounded-xl font-bold hover:bg-gray-300 transition">لاحقاً</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage Selection -->
+        <div id="stage-selection-overlay" class="overlay-common" style="display: none;">
+            <div class="overlay-content-common">
+                <h2 class="text-3xl font-bold mb-6">اختر المعركة</h2>
+                <div id="stage-selection-grid" class="grid grid-cols-3 gap-3"></div>
+                <div class="mt-4 text-xs text-gray-500" id="data-source-indicator"></div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div id="status-bar" class="w-full flex items-center justify-between mb-2 p-2 rounded-xl bg-white/30 backdrop-blur-sm z-20">
+            <div class="flex items-center gap-2">
+                <button id="dark-mode-toggle" class="p-2 rounded-full bg-white/50 hover:bg-white transition shadow-sm">🌙</button>
+                <button id="sound-toggle" class="p-2 rounded-full bg-white/50 hover:bg-white transition shadow-sm">🔊</button>
+                <div id="stars" class="flex items-center gap-1"></div>
+                <button id="pause-toggle" class="p-2 rounded-full bg-white/50 hover:bg-white transition shadow-sm">⏸️</button>
+            </div>
+            <div class="flex items-center">
+                <div id="score" class="text-xl font-bold english-text bg-white/50 px-3 py-1 rounded-lg shadow-sm">XP: 0</div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progress-bar-container" class="w-full h-4 rounded-full bg-gray-200 mb-4 overflow-hidden relative shadow-inner z-10">
+            <div id="progress-bar" class="h-full bg-green-500 transition-all duration-500 ease-out" style="width: 0%;"></div>
+        </div>
+
+        <!-- Game Area -->
+        <div id="game-area" class="flex-1 w-full relative mb-2 overflow-hidden" style="display: none;">
+            <!-- Combo Fire Indicator -->
+            <div id="combo-container">
+                <div id="fire-icon" class="fire-icon">🔥</div>
+                <div id="combo-count" class="combo-count">x0</div>
+            </div>
+
+            <div id="falling-question" class="absolute w-11/12 left-1/2 transform -translate-x-1/2 p-5 text-center text-lg rounded-2xl shadow-xl z-10 font-bold block-text border-2 border-gray-100" style="top: -200px;"></div>
+            <div id="thrown-option" class="absolute w-10/12 left-1/2 transform -translate-x-1/2 p-3 text-center text-lg rounded-2xl shadow-lg font-bold z-20 english-text block-text transition-all" style="display: none;"></div>
+            <div id="particle-container" class="absolute inset-0 pointer-events-none z-30"></div>
+            <div id="feedback-message" class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 rounded-xl shadow-2xl flex items-center gap-2 z-40" style="display: none; opacity: 0;"></div>
+            <div id="encouragement-message" class="absolute left-1/2 top-1/3 transform -translate-x-1/2 -translate-y-1/2 p-3 rounded-xl shadow-lg text-center text-sm font-bold z-10 bg-white/90 text-blue-600" style="display: none;"></div>
+        </div>
+
+        <!-- Powerups -->
+        <div id="powerups-bar" style="display: none;">
+            <button id="btn-freeze" class="powerup-btn" title="تجميد الوقت">
+                ❄️ <div id="badge-freeze" class="powerup-badge">0</div>
+            </button>
+            <button id="btn-5050" class="powerup-btn" title="حذف إجابتين">
+                ✂️ <div id="badge-5050" class="powerup-badge">0</div>
+            </button>
+        </div>
+
+        <!-- Options -->
+        <div id="options-area" class="w-full rounded-t-3xl bg-white/20 backdrop-blur-md p-3 mt-auto z-20 border-t border-white/30" style="display: none;">
+            <div id="options-grid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Mystery Box Overlay -->
+        <div id="mystery-box-overlay" class="overlay-common" style="display: none;">
+            <div class="overlay-content-common bg-gradient-to-b from-indigo-900 to-purple-900 text-white border-4 border-yellow-400">
+                <h2 class="text-2xl font-bold mb-2 text-yellow-300">صندوق الحظ!</h2>
+                <p class="mb-6 text-sm">اختر صندوقاً للحصول على مكافأة</p>
+                <div class="flex justify-center gap-6 mb-4">
+                    <div id="mbox-1" class="mystery-box bounce-element">🎁</div>
+                    <div id="mbox-2" class="mystery-box bounce-element" style="animation-delay: 0.5s;">🎁</div>
+                </div>
+                <div id="mystery-result" class="text-xl font-bold text-yellow-300 h-8"></div>
+            </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="game-over-overlay" class="overlay-common" style="display: none;">
+            <div class="overlay-content-common">
+                <h2 class="text-2xl font-bold mb-4 text-red-500">نفدت النجوم!</h2>
+                <div class="mb-4 text-right bg-gray-50 p-3 rounded-lg text-sm">
+                    <p class="flex justify-between border-b pb-1 mb-1"><span>النقاط:</span> <span id="final-score" class="font-bold">0</span></p>
+                    <p class="flex justify-between border-b pb-1 mb-1 text-green-600"><span>صح:</span> <span id="final-correct" class="font-bold">0</span></p>
+                    <p class="flex justify-between text-red-600"><span>خطأ:</span> <span id="final-wrong" class="font-bold">0</span></p>
+                </div>
+                <div class="mt-3 max-h-40 overflow-y-auto text-right text-xs">
+                    <ul id="wrong-answers-list-gameover" class="space-y-2"></ul>
+                </div>
+                <div class="flex gap-2 mt-4">
+                    <button id="restart-stage-button" class="flex-1 bg-blue-500 text-white py-2 rounded-lg font-bold shadow hover:bg-blue-600">إعادة</button>
+                    <button id="back-to-stages-gameover" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg font-bold hover:bg-gray-300">خروج</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage Complete Overlay -->
+        <div id="stage-complete-overlay" class="overlay-common" style="display: none;">
+             <div class="overlay-content-common">
+                <div class="text-6xl mb-2">🏆</div>
+                <h2 class="text-2xl font-bold mb-2 text-green-600">مرحلة مكتملة!</h2>
+                <div class="mb-4 text-right bg-gray-50 p-3 rounded-lg text-sm">
+                    <p class="flex justify-between border-b pb-1 mb-1"><span>النقاط:</span> <span id="final-score-complete" class="font-bold">0</span></p>
+                    <p class="flex justify-between text-green-600"><span>الإجابات الصحيحة:</span> <span id="final-correct-complete" class="font-bold">0</span></p>
+                </div>
+                 <div class="mt-3 max-h-32 overflow-y-auto text-right text-xs">
+                     <h3 class="font-bold mb-1 text-red-500">الأخطاء (للمراجعة):</h3>
+                    <ul id="wrong-answers-list-complete" class="space-y-2"></ul>
+                </div>
+                 <div class="flex gap-2 mt-4">
+                    <button id="next-stage-button" class="flex-1 bg-green-500 text-white py-2 rounded-lg font-bold shadow hover:bg-green-600">التالي</button>
+                    <button id="back-to-stages-complete" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg font-bold hover:bg-gray-300">خروج</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions Overlay -->
+        <div id="instructions-overlay" class="overlay-common" style="display: none;">
+             <div id="instructions-content">
+                <button id="close-instructions" class="absolute top-2 left-2 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center font-bold shadow">×</button>
+                <h3 class="text-xl font-bold mb-4 text-center">كيف تلعب؟</h3>
+                <ul class="text-right text-sm space-y-2 list-disc list-inside">
+                    <li>أجب قبل أن يسقط السؤال للأرض.</li>
+                    <li>حافظ على <b>الشعلة 🔥</b> بالإجابات المتتالية!</li>
+                    <li>الأسئلة الذهبية <span class="text-yellow-500 font-bold">(★)</span> تعطي نقاطاً مضاعفة!</li>
+                    <li>استخدم وسائل المساعدة (❄️/✂️) عند الحاجة.</li>
+                </ul>
+                <button id="toggle-fullscreen-pause-menu" class="w-full mt-6 bg-blue-500 text-white py-2 rounded-lg font-bold">ملء الشاشة</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const SHEET_ID = '1S5YYOpsmx6HNWKydOXIM-j5iX19jiwIBVNoau7WOS6c';
+        const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Questions`;
+
+        // --- Sound Manager (Enhanced Synthesized Audio) ---
+        class SoundManager {
+            constructor() {
+                this.audioCtx = null;
+                this.isMuted = false;
+            }
+
+            init() {
+                if (!this.audioCtx) {
+                    this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.audioCtx.state === 'suspended') {
+                    this.audioCtx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                return this.isMuted;
+            }
+
+            // Helper for creating oscillator tones
+            playTone(freq, type, duration, startTime = 0, volume = 0.1) {
+                if (this.isMuted || !this.audioCtx) return;
+                const osc = this.audioCtx.createOscillator();
+                const gain = this.audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime + startTime);
+
+                gain.gain.setValueAtTime(volume, this.audioCtx.currentTime + startTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.audioCtx.currentTime + startTime + duration);
+
+                osc.connect(gain);
+                gain.connect(this.audioCtx.destination);
+                osc.start(this.audioCtx.currentTime + startTime);
+                osc.stop(this.audioCtx.currentTime + startTime + duration);
+            }
+
+            playCorrect(streak = 0) {
+                this.init();
+                // Pitch increases with streak
+                const pitchMod = Math.min(streak, 10) * 50;
+
+                this.playTone(523.25 + pitchMod, 'sine', 0.1, 0, 0.1); // C5
+                this.playTone(659.25 + pitchMod, 'sine', 0.1, 0.1, 0.1); // E5
+                this.playTone(783.99 + pitchMod, 'triangle', 0.2, 0.2, 0.1); // G5
+            }
+
+            playGoldenCorrect() {
+                this.init();
+                this.playTone(523.25, 'sine', 0.1, 0, 0.1);
+                this.playTone(783.99, 'sine', 0.1, 0.05, 0.1);
+                this.playTone(1046.50, 'triangle', 0.3, 0.1, 0.1);
+                this.playTone(1318.51, 'triangle', 0.4, 0.15, 0.1);
+            }
+
+            playComboFire() {
+                this.init();
+                // Whooshing fire sound effect
+                this.playTone(100, 'sawtooth', 0.5, 0, 0.1);
+                this.playTone(200, 'sawtooth', 0.3, 0.1, 0.05);
+            }
+
+            playWrong() {
+                this.init();
+                this.playTone(300, 'sawtooth', 0.2, 0, 0.15);
+                this.playTone(200, 'sawtooth', 0.3, 0.1, 0.15);
+            }
+
+            playThrow() {
+                this.init();
+                this.playTone(400, 'sine', 0.1, 0, 0.05);
+                this.playTone(800, 'sine', 0.1, 0, 0.02);
+            }
+
+            playStageComplete() {
+                this.init();
+                const now = 0;
+                this.playTone(523.25, 'square', 0.2, now, 0.1);
+                this.playTone(523.25, 'square', 0.2, now + 0.15, 0.1);
+                this.playTone(523.25, 'square', 0.2, now + 0.30, 0.1);
+                this.playTone(659.25, 'square', 0.6, now + 0.45, 0.1);
+                this.playTone(523.25, 'square', 0.3, now + 0.85, 0.1);
+                this.playTone(659.25, 'square', 0.8, now + 1.0, 0.1);
+            }
+
+            playPowerUp() {
+                this.init();
+                this.playTone(400, 'sine', 0.1, 0, 0.1);
+                this.playTone(600, 'sine', 0.1, 0.1, 0.1);
+                this.playTone(1000, 'sine', 0.3, 0.2, 0.1);
+            }
+
+            playMysteryOpen() {
+                this.init();
+                this.playTone(100, 'square', 0.1, 0, 0.2);
+                this.playTone(880, 'triangle', 0.5, 0.2, 0.1);
+                this.playTone(1100, 'triangle', 0.5, 0.3, 0.1);
+            }
+        }
+
+        const soundManager = new SoundManager();
+
+        function triggerVibration(type) {
+            if (!navigator.vibrate) return;
+            if (type === 'wrong') navigator.vibrate([200]);
+            if (type === 'correct') navigator.vibrate([50]);
+            if (type === 'combo') navigator.vibrate([50, 30, 50]);
+            if (type === 'powerup') navigator.vibrate([100, 50, 100]);
+        }
+
+        // --- Game Data & State ---
+        let stats = { totalScore: 0, stars: 3 };
+        let gameState = { gameMode: 'loading', currentStageIndex: 0, unlockedStageIndex: 0, darkMode: false };
+        let gameData = {
+            currentStageQuestions: [], currentStageTotalQuestions: 0, currentQuestionIndex: 0,
+            currentStageCorrectAnswers: 0, currentStageWrongAnswers: 0, stageProgress: 0,
+            fallingPosition: 0, initialQuestionFallSpeed: 100 / (90 * 100), questionFallSpeed: 0,
+            speedIncreaseFactor: 0.00025, isHoldingOption: false, heldOption: null, thrownOption: null,
+            feedback: null, particleEffect: null, encouragementMessage: null, correctStreak: 0, wrongAnswersList: [],
+            powerups: { freeze: 1, removeTwo: 1 },
+            isFrozen: false
+        };
+
+        // Fallback questions
+        const fallbackQuestions = [
+            { q: "I can't remember when I (took / up / it).", o: ["take it up", "took it up", "take up it", "took up it"], a: "B", rep: 8, exp: "الضمير يأتي قبل حرف الجر." },
+            { q: "He's a very (interested / interesting) person.", o: ["interested", "more interested", "most interesting", "interesting"], a: "D", rep: 5, exp: "ing للفاعل." },
+            { q: "How (much / many) exercise?", o: ["much", "many", "more", "most"], a: "A", rep: 5, exp: "Exercise غير معدود." }
+        ];
+
+        let userRawQuestions = [];
+        let allStagesData = [];
+        const questionsPerStage = 20;
+
+        // --- Fetching Logic ---
+        function parseCSV(csvText) {
+            const rows = [];
+            let inQuote = false;
+            let currentField = '';
+            let currentRow = [];
+            for (let i = 0; i < csvText.length; i++) {
+                const char = csvText[i];
+                const nextChar = csvText[i+1];
+                if (char === '"') {
+                    if (inQuote && nextChar === '"') { i++; currentField += '"'; }
+                    else { inQuote = !inQuote; }
+                } else if (char === ',' && !inQuote) {
+                    currentRow.push(currentField.trim()); currentField = '';
+                } else if ((char === '\r' || char === '\n') && !inQuote) {
+                    if (currentField || currentRow.length > 0) currentRow.push(currentField.trim());
+                    if (currentRow.length > 0) rows.push(currentRow);
+                    currentRow = []; currentField = '';
+                    if (char === '\r' && nextChar === '\n') i++;
+                } else { currentField += char; }
+            }
+            if (currentField || currentRow.length > 0) currentRow.push(currentField.trim());
+            if (currentRow.length > 0) rows.push(currentRow);
+            return rows;
+        }
+
+        async function fetchQuestions() {
+            try {
+                const response = await fetch(CSV_URL);
+                if (!response.ok) throw new Error("Network response was not ok");
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+                const parsedQuestions = [];
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i];
+                    if (row.length < 6) continue;
+                    const clean = (s) => s ? s.replace(/^"|"$/g, '').trim() : "";
+                    const q = clean(row[0]);
+                    const o1 = clean(row[1]); const o2 = clean(row[2]); const o3 = clean(row[3]); const o4 = clean(row[4]);
+                    const ansRaw = clean(row[5]);
+                    const imp = parseInt(clean(row[6])) || 0;
+                    const exp = clean(row[7]);
+                    if(!q || !o1) continue;
+                    let ansText = "";
+                    const upperAns = ansRaw.toUpperCase();
+                    if (upperAns === 'A' || upperAns === '1') ansText = o1;
+                    else if (upperAns === 'B' || upperAns === '2') ansText = o2;
+                    else if (upperAns === 'C' || upperAns === '3') ansText = o3;
+                    else if (upperAns === 'D' || upperAns === '4') ansText = o4;
+                    else ansText = ansRaw;
+                    parsedQuestions.push({ q: q, o: [o1, o2, o3, o4], a: ansText, rep: imp, exp: exp });
+                }
+                if (parsedQuestions.length > 0) {
+                    userRawQuestions = parsedQuestions;
+                    document.getElementById('data-source-indicator').innerText = "تم الاتصال بقاعدة البيانات";
+                    document.getElementById('data-source-indicator').classList.add('text-green-600');
+                } else { throw new Error("No questions"); }
+            } catch (error) {
+                console.warn("Fallback mode", error);
+                userRawQuestions = fallbackQuestions;
+                document.getElementById('data-source-indicator').innerText = "وضع غير متصل (تجريبي)";
+                document.getElementById('data-source-indicator').classList.add('text-red-500');
+            }
+            processQuestionsIntoStages();
+            document.getElementById('loading-overlay').style.display = 'none';
+            const isFs = document.fullscreenElement || document.mozFullScreenElement;
+            const initialPrompt = document.getElementById('initial-fullscreen-prompt-overlay');
+            if (!isFs && !localStorage.getItem('fullscreenPromptDismissed')) {
+                initialPrompt.style.display = 'flex';
+            } else { showStageSelectionScreen(); }
+        }
+
+        function processQuestionsIntoStages() {
+            allStagesData = [];
+            let questionCounter = 0;
+            const totalStages = Math.ceil(userRawQuestions.length / questionsPerStage);
+            for (let stageIdx = 0; stageIdx < totalStages; stageIdx++) {
+                const stageQuestions = [];
+                for (let i = 0; i < questionsPerStage; i++) {
+                    if (questionCounter >= userRawQuestions.length) break;
+                    const qData = userRawQuestions[questionCounter];
+                    const stageNum = stageIdx + 1;
+                    const questionInStageNum = i + 1;
+                    const isGolden = qData.rep >= 8 || (userRawQuestions.length < 10 && qData.rep >= 5);
+
+                    const questionObj = {
+                        id: `s${stageNum}q${questionInStageNum}`,
+                        text: qData.q, originalFullText: qData.q, answer: qData.a,
+                        options: qData.o.map((optText, index) => ({ id: `s${stageNum}q${questionInStageNum}o${index + 1}`, text: optText })),
+                        importance: qData.rep, explanation: qData.exp,
+                        isGolden: isGolden
+                    };
+                    stageQuestions.push(questionObj);
+                    questionCounter++;
+                }
+                allStagesData.push(stageQuestions);
+            }
+        }
+
+        const encouragementMessages = {
+            correct: ["🚀 ممتاز!", "✨ عاشت ايدك!", "🔥 بطل!", "⚡ استمر!"],
+            streak: ["🔥 نار ياحبيبي نار!", "⚡ Combo x5!", "🌟 خارق للطبيعة!"],
+            wrong: ["😅 ركز شوية!", "😬 بسيطة، تعوضها!", "📚 تعلم من خطأك", "🤦‍♂️ لا تستعجل"],
+            golden: ["💎 صائد الذهب!", "💰 سؤال وزاري مهم!", "🌟 ضربة معلم!"],
+            stageComplete: ["🏆 عاشت ايدك! خلصت المرحلة", "🎯 انت بطل حقيقي!", "🌟 واصل هيج!"],
+        };
+
+        // --- UI Refs ---
+        const elems = {
+            score: document.getElementById('score'),
+            stars: document.getElementById('stars'),
+            progressBar: document.getElementById('progress-bar'),
+            fallingQuestion: document.getElementById('falling-question'),
+            optionsGrid: document.getElementById('options-grid'),
+            thrownOption: document.getElementById('thrown-option'),
+            feedback: document.getElementById('feedback-message'),
+            encouragement: document.getElementById('encouragement-message'),
+            particleContainer: document.getElementById('particle-container'),
+
+            // Combo
+            comboContainer: document.getElementById('combo-container'),
+            comboCount: document.getElementById('combo-count'),
+            fireIcon: document.getElementById('fire-icon'),
+            comboPop: document.getElementById('combo-pop'),
+
+            // Overlays
+            stageSelection: document.getElementById('stage-selection-overlay'),
+            gameArea: document.getElementById('game-area'),
+            optionsArea: document.getElementById('options-area'),
+            powerupsBar: document.getElementById('powerups-bar'),
+            statusBar: document.getElementById('status-bar'),
+            progressContainer: document.getElementById('progress-bar-container'),
+            mysteryBox: document.getElementById('mystery-box-overlay'),
+            initialFullscreenPrompt: document.getElementById('initial-fullscreen-prompt-overlay'),
+
+            // Buttons
+            btnFreeze: document.getElementById('btn-freeze'),
+            btn5050: document.getElementById('btn-5050'),
+            badgeFreeze: document.getElementById('badge-freeze'),
+            badge5050: document.getElementById('badge-5050'),
+            enterFullscreenPromptBtn: document.getElementById('enter-fullscreen-prompt-btn'),
+            skipFullscreenPromptBtn: document.getElementById('skip-fullscreen-prompt-btn'),
+            toggleFullscreenPauseMenuBtn: document.getElementById('toggle-fullscreen-pause-menu')
+        };
+
+        // --- UI Functions ---
+        function updateUI() {
+            const isDark = gameState.darkMode;
+            document.body.classList.toggle('gradient-dark', isDark);
+            document.body.classList.toggle('gradient-light', !isDark);
+
+            // Visibility Toggle
+            const showGame = gameState.gameMode === 'playing' || gameState.gameMode === 'paused';
+            elems.stageSelection.style.display = gameState.gameMode === 'stageSelection' ? 'flex' : 'none';
+            elems.statusBar.style.display = showGame ? 'flex' : 'none';
+            elems.progressContainer.style.display = showGame ? 'block' : 'none';
+            elems.gameArea.style.display = showGame ? 'block' : 'none';
+            elems.optionsArea.style.display = showGame ? 'block' : 'none';
+            elems.powerupsBar.style.display = showGame ? 'flex' : 'none';
+            document.getElementById('game-over-overlay').style.display = gameState.gameMode === 'gameOver' ? 'flex' : 'none';
+            document.getElementById('stage-complete-overlay').style.display = gameState.gameMode === 'stageComplete' ? 'flex' : 'none';
+            document.getElementById('mystery-box-overlay').style.display = gameState.gameMode === 'mysteryBox' ? 'flex' : 'none';
+
+            if (gameState.gameMode === 'stageSelection') renderStageSelectionButtons();
+
+            if (showGame) {
+                elems.progressBar.style.width = `${gameData.stageProgress}%`;
+                elems.score.textContent = `XP: ${stats.totalScore}`;
+
+                // Combo UI Update
+                if (gameData.correctStreak >= 3) {
+                    elems.comboContainer.style.opacity = 1;
+                    elems.comboCount.textContent = `x${gameData.correctStreak}`;
+                    // Change color based on streak
+                    const fireColor = gameData.correctStreak >= 10 ? '#a855f7' : (gameData.correctStreak >= 5 ? '#3b82f6' : '#f97316');
+                    elems.fireIcon.style.filter = `drop-shadow(0 0 10px ${fireColor})`;
+                } else {
+                    elems.comboContainer.style.opacity = 0;
+                }
+
+                // Update Stars
+                elems.stars.innerHTML = '';
+                for (let i = 0; i < 3; i++) {
+                    const color = i < stats.stars ? '#fbbf24' : '#d1d5db';
+                    elems.stars.innerHTML += `<span style="color:${color}; font-size: 1.5rem;">★</span>`;
+                }
+
+                // Update Powerup Badges
+                elems.badgeFreeze.textContent = gameData.powerups.freeze;
+                elems.badge5050.textContent = gameData.powerups.removeTwo;
+                elems.btnFreeze.disabled = gameData.powerups.freeze <= 0 || gameData.isFrozen;
+                elems.btn5050.disabled = gameData.powerups.removeTwo <= 0;
+
+                // Theme Styling
+                const cardBg = isDark ? '#374151' : '#ffffff';
+                const textColor = isDark ? '#e5e7eb' : '#111827';
+                elems.fallingQuestion.style.backgroundColor = cardBg;
+                elems.fallingQuestion.style.color = textColor;
+                elems.optionsGrid.childNodes.forEach(btn => {
+                    btn.style.backgroundColor = cardBg;
+                    btn.style.color = textColor;
+                });
+            }
+
+            // Encouragement message
+            if (gameData.encouragementMessage && !gameData.feedback && gameState.gameMode === 'playing') {
+                elems.encouragement.style.display = 'block';
+                elems.encouragement.textContent = gameData.encouragementMessage;
+                setTimeout(() => { elems.encouragement.style.display = 'none'; }, 2500);
+                gameData.encouragementMessage = null;
+            }
+        }
+
+        function renderStageSelectionButtons() {
+            const grid = document.getElementById('stage-selection-grid');
+            grid.innerHTML = '';
+            allStagesData.forEach((stage, index) => {
+                const btn = document.createElement('button');
+                btn.className = `p-4 rounded-xl font-bold shadow transition transform hover:scale-105 ${index <= gameState.unlockedStageIndex ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`;
+                btn.disabled = index > gameState.unlockedStageIndex;
+                btn.innerHTML = `المعركة ${index + 1} ${index > gameState.unlockedStageIndex ? '🔒' : ''}`;
+                btn.onclick = () => selectStage(index);
+                grid.appendChild(btn);
+            });
+        }
+
+        // --- Logic ---
+        function selectStage(index) {
+            gameState.currentStageIndex = index;
+            gameData.currentStageQuestions = allStagesData[index];
+            gameData.currentStageTotalQuestions = gameData.currentStageQuestions.length;
+            gameData.currentQuestionIndex = 0;
+            gameData.stageProgress = 0;
+            gameData.currentStageCorrectAnswers = 0;
+            gameData.currentStageWrongAnswers = 0;
+            gameData.wrongAnswersList = [];
+            gameData.fallingPosition = 0;
+            gameData.questionFallSpeed = gameData.initialQuestionFallSpeed;
+            gameData.correctStreak = 0;
+            gameData.isFrozen = false;
+            stats.stars = 3;
+            gameState.gameMode = 'playing';
+
+            renderQuestion();
+            updateUI();
+            startFalling();
+            soundManager.init();
+        }
+
+        function renderQuestion() {
+            const qData = gameData.currentStageQuestions[gameData.currentQuestionIndex];
+            if (!qData) return;
+
+            elems.fallingQuestion.innerHTML = qData.text;
+            elems.fallingQuestion.className = `absolute w-11/12 left-1/2 transform -translate-x-1/2 p-5 text-center text-lg rounded-2xl shadow-xl z-10 font-bold block-text border-2 border-gray-100 ${qData.isGolden ? 'golden-question' : ''}`;
+
+            if (qData.isGolden) {
+                elems.fallingQuestion.innerHTML += `<br><span class="text-xs font-bold text-red-600 mt-2 block bg-white/50 rounded px-2 inline-block">🔥 سؤال وزاري مكرر جداً! 🔥</span>`;
+            }
+
+            gameData.fallingPosition = -20;
+            elems.fallingQuestion.style.top = `${gameData.fallingPosition}%`;
+            elems.fallingQuestion.style.display = 'block';
+
+            elems.optionsGrid.innerHTML = '';
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'rounded-xl py-4 text-center font-bold text-md cursor-pointer option-button shadow-md relative active:scale-95 transition-transform bg-white';
+                if (/[a-zA-Z]/.test(opt.text)) btn.classList.add('english-text');
+                btn.textContent = opt.text;
+                btn.dataset.text = opt.text;
+
+                const hint = document.createElement('span');
+                hint.className = 'key-hint';
+                hint.textContent = idx + 1;
+                btn.appendChild(hint);
+
+                btn.onmousedown = (e) => handleOptionStart(opt, btn);
+                btn.ontouchstart = (e) => { e.preventDefault(); handleOptionStart(opt, btn); };
+                elems.optionsGrid.appendChild(btn);
+            });
+        }
+
+        let fallInterval = null;
+        function startFalling() {
+            if (gameState.gameMode !== 'playing' || gameData.isFrozen) return;
+            clearInterval(fallInterval);
+            fallInterval = setInterval(() => {
+                if (gameState.gameMode !== 'playing' || gameData.isFrozen) return;
+                gameData.fallingPosition += gameData.questionFallSpeed * 4;
+                if (gameData.fallingPosition < 80) {
+                    elems.fallingQuestion.style.top = `${gameData.fallingPosition}%`;
+                } else {
+                    handleAnswer(null, false);
+                }
+            }, 20);
+        }
+
+        function handleAnswer(option, isCorrect) {
+            clearInterval(fallInterval);
+            const qData = gameData.currentStageQuestions[gameData.currentQuestionIndex];
+
+            if (isCorrect) {
+                // Multiplier Logic
+                let multiplier = 1;
+                if (gameData.correctStreak >= 10) multiplier = 2;
+                else if (gameData.correctStreak >= 5) multiplier = 1.5;
+
+                const basePoints = qData.isGolden ? 20 : 10;
+                stats.totalScore += Math.floor(basePoints * multiplier);
+                gameData.currentStageCorrectAnswers++;
+                gameData.correctStreak++;
+
+                // Combo Visuals
+                if (gameData.correctStreak >= 3) {
+                    triggerVibration('combo');
+                    // Show Big Combo Text if 5 or 10
+                    if (gameData.correctStreak === 5 || gameData.correctStreak === 10) {
+                        elems.comboPop.style.display = 'block';
+                        elems.comboPop.textContent = `COMBO x${gameData.correctStreak}!`;
+                        elems.comboPop.style.animation = 'comboPop 1s ease-out forwards';
+                        soundManager.playComboFire();
+                        setTimeout(() => { elems.comboPop.style.display = 'none'; }, 1000);
+                    }
+                }
+
+                // Sound & Feedback
+                if (qData.isGolden) {
+                    soundManager.playGoldenCorrect();
+                    triggerVibration('powerup');
+                    gameData.encouragementMessage = getRandomMessage('golden');
+                } else {
+                    soundManager.playCorrect(gameData.correctStreak); // Pitch goes up
+                    triggerVibration('correct');
+                    gameData.encouragementMessage = getRandomMessage(gameData.correctStreak >= 3 ? 'streak' : 'correct');
+                }
+
+                showVisualFeedback('correct');
+
+            } else {
+                stats.stars--;
+                gameData.currentStageWrongAnswers++;
+                gameData.correctStreak = 0; // Combo Broken!
+                soundManager.playWrong();
+                triggerVibration('wrong');
+                gameData.encouragementMessage = getRandomMessage('wrong');
+
+                document.querySelector('.container').classList.add('shake-element');
+                setTimeout(() => document.querySelector('.container').classList.remove('shake-element'), 500);
+
+                if (qData) {
+                    gameData.wrongAnswersList.push({
+                        q: qData.originalFullText,
+                        user: option ? option.text : 'لم تجب',
+                        correct: qData.answer,
+                        exp: qData.explanation
+                    });
+                }
+
+                showVisualFeedback('wrong');
+
+                if (stats.stars <= 0) {
+                    handleGameOver();
+                    return;
+                }
+            }
+
+            gameData.stageProgress = (gameData.currentQuestionIndex + 1) / gameData.currentStageTotalQuestions * 100;
+            updateUI();
+
+            setTimeout(() => {
+                gameData.currentQuestionIndex++;
+                if (gameData.currentQuestionIndex < gameData.currentStageTotalQuestions) {
+                    renderQuestion();
+                    startFalling();
+                } else {
+                    handlePreStageComplete();
+                }
+            }, 1000);
+        }
+
+        function showVisualFeedback(type) {
+            const icon = type === 'correct' ?
+                `<svg class="w-16 h-16 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>` :
+                `<svg class="w-16 h-16 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+
+            elems.feedback.innerHTML = icon;
+            elems.feedback.style.display = 'flex';
+            elems.feedback.style.opacity = 0;
+            elems.feedback.style.animation = 'feedbackPop 0.8s ease-out forwards';
+            setTimeout(() => { elems.feedback.style.display = 'none'; }, 800);
+
+            elems.fallingQuestion.style.display = 'none';
+            elems.thrownOption.style.display = 'none';
+        }
+
+        // --- Powerups Logic ---
+        elems.btnFreeze.onclick = () => {
+            if (gameData.powerups.freeze > 0 && !gameData.isFrozen && gameState.gameMode === 'playing') {
+                gameData.powerups.freeze--;
+                gameData.isFrozen = true;
+                soundManager.playPowerUp();
+                triggerVibration('powerup');
+
+                elems.fallingQuestion.style.border = "3px solid #3b82f6";
+                elems.fallingQuestion.style.background = "#eff6ff";
+                const originalText = elems.fallingQuestion.innerHTML;
+                elems.fallingQuestion.innerHTML += `<br><span class="text-blue-500 text-sm">❄️ تم التجميد!</span>`;
+
+                updateUI();
+
+                setTimeout(() => {
+                    gameData.isFrozen = false;
+                    renderQuestion();
+                    startFalling();
+                }, 5000);
+            }
+        };
+
+        elems.btn5050.onclick = () => {
+            if (gameData.powerups.removeTwo > 0 && gameState.gameMode === 'playing') {
+                const qData = gameData.currentStageQuestions[gameData.currentQuestionIndex];
+                const buttons = Array.from(elems.optionsGrid.children);
+                const wrongButtons = buttons.filter(btn => btn.dataset.text !== qData.answer);
+
+                if (wrongButtons.length >= 2) {
+                    gameData.powerups.removeTwo--;
+                    soundManager.playPowerUp();
+                    triggerVibration('powerup');
+
+                    for (let i = 0; i < 2; i++) {
+                        const idx = Math.floor(Math.random() * wrongButtons.length);
+                        const btnToRemove = wrongButtons[idx];
+                        btnToRemove.style.visibility = 'hidden';
+                        btnToRemove.style.pointerEvents = 'none';
+                        wrongButtons.splice(idx, 1);
+                    }
+                    updateUI();
+                }
+            }
+        };
+
+        // --- Option Drag/Click Logic ---
+        function handleOptionStart(option, element) {
+            if (gameState.gameMode !== 'playing' || gameData.isHoldingOption) return;
+
+            const qData = gameData.currentStageQuestions[gameData.currentQuestionIndex];
+            const isCorrect = option.text === qData.answer;
+
+            soundManager.playThrow();
+            elems.thrownOption.textContent = option.text;
+            elems.thrownOption.style.display = 'block';
+            elems.thrownOption.style.bottom = '15%';
+            elems.thrownOption.style.opacity = 1;
+            elems.thrownOption.className = `absolute w-10/12 left-1/2 transform -translate-x-1/2 p-3 text-center text-lg rounded-2xl shadow-lg font-bold z-20 english-text block-text transition-all duration-300 ${isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+
+            setTimeout(() => {
+                elems.thrownOption.style.bottom = '50%';
+                elems.thrownOption.style.opacity = 0;
+            }, 10);
+
+            setTimeout(() => {
+                handleAnswer(option, isCorrect);
+            }, 300);
+        }
+
+        // --- Mystery Box ---
+        function handlePreStageComplete() {
+            gameState.gameMode = 'mysteryBox';
+            updateUI();
+
+            document.getElementById('mbox-1').textContent = '🎁';
+            document.getElementById('mbox-1').classList.remove('opened');
+            document.getElementById('mbox-2').textContent = '🎁';
+            document.getElementById('mbox-2').classList.remove('opened');
+            document.getElementById('mystery-result').textContent = '';
+
+            const openBox = (boxId) => {
+                if (document.getElementById(boxId).classList.contains('opened')) return;
+
+                const rand = Math.random();
+                let rewardText = "";
+                if (rand < 0.4) {
+                    stats.totalScore += 50;
+                    rewardText = "+50 نقطة!";
+                } else if (rand < 0.7) {
+                    gameData.powerups.freeze++;
+                    rewardText = "+1 تجميد!";
+                } else {
+                    gameData.powerups.removeTwo++;
+                    rewardText = "+1 حذف إجابتين!";
+                }
+
+                document.getElementById(boxId).textContent = rewardText.includes('50') ? '💎' : (rewardText.includes('تجميد') ? '❄️' : '✂️');
+                document.getElementById(boxId).classList.add('opened');
+                document.getElementById('mystery-result').textContent = rewardText;
+
+                soundManager.playMysteryOpen();
+                triggerVibration('powerup');
+
+                setTimeout(handleStageComplete, 2000);
+            };
+
+            document.getElementById('mbox-1').onclick = () => openBox('mbox-1');
+            document.getElementById('mbox-2').onclick = () => openBox('mbox-2');
+        }
+
+        function handleStageComplete() {
+            gameState.gameMode = 'stageComplete';
+            gameState.unlockedStageIndex = Math.max(gameState.unlockedStageIndex, gameState.currentStageIndex + 1);
+            localStorage.setItem('unlockedStageIndex', gameState.unlockedStageIndex);
+
+            document.getElementById('final-score-complete').textContent = stats.totalScore;
+            document.getElementById('final-correct-complete').textContent = gameData.currentStageCorrectAnswers;
+
+            const list = document.getElementById('wrong-answers-list-complete');
+            list.innerHTML = '';
+            if(gameData.wrongAnswersList.length === 0) {
+                list.innerHTML = '<li class="text-center text-green-600 font-bold">أداء مثالي! لا توجد أخطاء.</li>';
+            } else {
+                gameData.wrongAnswersList.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'bg-red-50 p-2 rounded border border-red-100';
+                    li.innerHTML = `<span class="font-bold text-gray-700 block">${item.q}</span>
+                                    <span class="text-red-500 text-xs">إجابتك: ${item.user}</span> |
+                                    <span class="text-green-600 text-xs">الصحيح: ${item.correct}</span>
+                                    ${item.exp ? `<p class="text-gray-500 text-xs mt-1">💡 ${item.exp}</p>` : ''}`;
+                    list.appendChild(li);
+                });
+            }
+
+            soundManager.playStageComplete();
+            updateUI();
+        }
+
+        function handleGameOver() {
+            gameState.gameMode = 'gameOver';
+            document.getElementById('final-score').textContent = stats.totalScore;
+            document.getElementById('final-correct').textContent = gameData.currentStageCorrectAnswers;
+            document.getElementById('final-wrong').textContent = gameData.currentStageWrongAnswers;
+
+            const list = document.getElementById('wrong-answers-list-gameover');
+            list.innerHTML = '';
+            gameData.wrongAnswersList.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'bg-red-50 p-2 rounded border border-red-100';
+                li.innerHTML = `<span class="font-bold text-gray-700 block">${item.q}</span>
+                                <span class="text-green-600 text-xs">الصحيح: ${item.correct}</span>`;
+                list.appendChild(li);
+            });
+
+            updateUI();
+        }
+
+        function getRandomMessage(type) {
+            const arr = encouragementMessages[type] || encouragementMessages['correct'];
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function toggleFullScreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+            if (!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+                if(requestFullScreen) {
+                    try {
+                        const p = requestFullScreen.call(docEl);
+                        if (p && typeof p.catch === 'function') {
+                            p.catch(e => console.warn("Fullscreen blocked:", e));
+                        }
+                    } catch (e) {
+                        console.warn("Fullscreen error:", e);
+                    }
+                }
+            } else {
+                if(cancelFullScreen) {
+                    try {
+                        const p = cancelFullScreen.call(doc);
+                        if (p && typeof p.catch === 'function') {
+                            p.catch(e => console.warn("Exit fullscreen error:", e));
+                        }
+                    } catch (e) {
+                         console.warn("Exit fullscreen error:", e);
+                    }
+                }
+            }
+        }
+
+        // --- Init & Event Listeners ---
+        document.getElementById('dark-mode-toggle').onclick = () => { gameState.darkMode = !gameState.darkMode; updateUI(); };
+        document.getElementById('sound-toggle').onclick = () => {
+            const muted = soundManager.toggleMute();
+            document.getElementById('sound-toggle').textContent = muted ? '🔇' : '🔊';
+        };
+        document.getElementById('pause-toggle').onclick = () => {
+            if (gameState.gameMode === 'playing') { gameState.gameMode = 'paused'; document.getElementById('instructions-overlay').style.display = 'flex'; }
+            else if (gameState.gameMode === 'paused') { gameState.gameMode = 'playing'; document.getElementById('instructions-overlay').style.display = 'none'; startFalling(); }
+            updateUI();
+        };
+        document.getElementById('close-instructions').onclick = () => {
+            if (gameState.gameMode === 'paused') { gameState.gameMode = 'playing'; document.getElementById('instructions-overlay').style.display = 'none'; startFalling(); }
+        };
+        document.getElementById('restart-stage-button').onclick = () => selectStage(gameState.currentStageIndex);
+        document.getElementById('next-stage-button').onclick = () => {
+             gameState.gameMode = 'stageSelection'; updateUI();
+        };
+        document.getElementById('back-to-stages-gameover').onclick = () => { gameState.gameMode = 'stageSelection'; updateUI(); };
+        document.getElementById('back-to-stages-complete').onclick = () => { gameState.gameMode = 'stageSelection'; updateUI(); };
+
+        elems.enterFullscreenPromptBtn.onclick = () => {
+            toggleFullScreen();
+            elems.initialFullscreenPrompt.style.display = 'none';
+            localStorage.setItem('fullscreenPromptDismissed', 'true');
+            showStageSelectionScreen();
+        };
+        elems.skipFullscreenPromptBtn.onclick = () => {
+            elems.initialFullscreenPrompt.style.display = 'none';
+            localStorage.setItem('fullscreenPromptDismissed', 'true');
+            showStageSelectionScreen();
+        };
+        elems.toggleFullscreenPauseMenuBtn.onclick = () => {
+            toggleFullScreen();
+        };
+
+        function showStageSelectionScreen() {
+            gameState.gameMode = 'stageSelection';
+            updateUI();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (gameState.gameMode !== 'playing' || gameData.isHoldingOption) return;
+            if(['1','2','3','4'].includes(e.key)) {
+                const idx = parseInt(e.key) - 1;
+                const btns = elems.optionsGrid.children;
+                if(btns[idx] && btns[idx].style.visibility !== 'hidden') handleOptionStart({text: btns[idx].dataset.text}, btns[idx]);
+            }
+        });
+
+        window.onload = () => {
+            gameState.unlockedStageIndex = parseInt(localStorage.getItem('unlockedStageIndex')) || 0;
+            fetchQuestions();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
